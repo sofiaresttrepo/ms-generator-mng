@@ -1,0 +1,93 @@
+type CommandResponse {
+  "Response code"
+  code: Int
+  "Response message"
+  message: String
+}
+
+type GeneratorMngGenerator {
+  "Generator ID"
+  id: ID!
+  "name"
+  name: String!
+  "organization id"
+  organizationId: String!
+  "Generator description"
+  description: String
+  "Generator active flag"
+  active: Boolean!  
+  "object metadata"
+  metadata: GeneratorMngGeneratorMetadata
+}
+
+type GeneratorMngGeneratorMetadata {
+    createdBy: String
+		createdAt: BigInt
+		updatedBy: String
+		updatedAt: BigInt
+}
+
+type GeneratorMngGeneratorListing {
+  "Listing"
+  listing: [GeneratorMngGenerator]
+  "query total result count"
+  queryTotalResultCount: Int,  
+}
+
+
+input GeneratorMngGeneratorFilterInput {
+  "Name"
+  name: String
+  "organization id"
+  organizationId: String!
+  "Generator active flag"
+  active: Boolean
+}
+
+input GeneratorMngGeneratorPaginationInput {
+  "Page"
+  page: Int!
+  "Count"
+  count: Int!
+  "query total result count flag"
+  queryTotalResultCount: Boolean
+}
+
+input GeneratorMngGeneratorSortInput {
+  field: String!,
+  asc: Boolean!,
+}
+
+input GeneratorMngGeneratorInput {
+  "name"
+  name: String
+  "organization id"
+  organizationId: String!
+  "Generator description"
+  description: String
+  "Generator active flag"
+  active: Boolean
+}
+
+
+type Query {
+  "Get Generators filtered "
+  GeneratorMngGeneratorListing(filterInput: GeneratorMngGeneratorFilterInput, paginationInput: GeneratorMngGeneratorPaginationInput, sortInput: GeneratorMngGeneratorSortInput): GeneratorMngGeneratorListing
+  "Get Generator by its id"
+  GeneratorMngGenerator(id: ID!, organizationId: String!): GeneratorMngGenerator
+}
+
+type Mutation {
+  "Create a new Generator"
+  GeneratorMngCreateGenerator(input: GeneratorMngGeneratorInput!): GeneratorMngGenerator
+  "Update an Generator"
+  GeneratorMngUpdateGenerator(id: ID!, input: GeneratorMngGeneratorInput!, merge: Boolean!): GeneratorMngGenerator  
+  "Deletes an Generator"
+  GeneratorMngDeleteGenerators(ids: [ID]!): CommandResponse  
+}
+
+
+type Subscription {
+  "This events is triggered when a generator updated or deleted"
+  GeneratorMngGeneratorModified(id: ID!): GeneratorMngGenerator
+}

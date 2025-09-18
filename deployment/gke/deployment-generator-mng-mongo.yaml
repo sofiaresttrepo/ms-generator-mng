@@ -1,0 +1,54 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: gene-mng-mongo
+spec:
+  ports:
+  - port: 27017
+    name: gene-mng-mongo
+  selector:
+    app: gene-mng-mongo
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gene-mng-mongo-pv-claim
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 8Gi
+  storageClassName: standard-exp  
+---
+apiVersion: apps/v1beta2 # for versions before 1.9.0 use apps/v1beta2
+kind: Deployment
+metadata:
+  name: gene-mng-mongo
+spec:
+  selector:
+    matchLabels:
+      app: gene-mng-mongo
+  strategy:
+    type: Recreate      
+  template:
+    metadata:
+      labels:
+        app: gene-mng-mongo
+    spec:
+      containers:
+      - image: mongo:4
+        name: gene-mng-mongo        
+        ports:
+        - containerPort: 27017
+          name: gene-mng-mongo
+        volumeMounts:
+        - name: gene-mng-mongo-persistent-storage
+          mountPath: /data/db
+        resources:
+          requests:
+            cpu: "50m"
+      volumes:
+      - name: gene-mng-mongo-persistent-storage
+        persistentVolumeClaim:
+          claimName: gene-mng-mongo-pv-claim      
