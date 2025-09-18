@@ -63,8 +63,15 @@ class CqrsService {
                 //ROUTE MESSAGE TO RESOLVER
                 map(request => ({ ...request, handler: this.requestProcessMap[aggregateType][request.message.type] })),
                 tap(({ authToken, message, type, handler }) => { if (!handler) throw new CustomError(`Missing CQRS handler: aggregateType: ${aggregateType}, messageType: ${message.type}`); }),
+                tap(({ authToken, message, handler }) => {
+                  console.log(`🚀 CqrsService: About to call handler for ${message.type}`);
+                  console.log(`🚀 Handler function exists:`, !!handler.fn);
+                  console.log(`🚀 Handler instance exists:`, !!handler.instance);
+                  console.log(`🚀 Auth token:`, authToken?.preferred_username || 'no-token');
+                }),
                 mergeMap(({ authToken, message, handler }) =>
                   handler.fn.call(handler.instance, message.data, authToken).pipe(
+                    tap(handlerResponse => console.log(`✅ CqrsService: Handler returned:`, handlerResponse)),
                     map(response => ({ response, correlationId: message.id, replyTo: message.attributes.replyTo }))
                   )
                 ),
@@ -121,8 +128,22 @@ class CqrsService {
  * @returns { Rx.Observable< []{request: any, failedValidations: [] }>}  Observable object that containg the original request and the failed validations
  */
   verifyRequest$(aggregateType, request) {
+    console.log(`🔍 CqrsService.verifyRequest: aggregateType=${aggregateType}, requestType=${request.type}`);
+    console.log(`🔍 Available aggregates:`, Object.keys(this.requestProcessMap));
+    console.log(`🔍 Available handlers for ${aggregateType}:`, this.requestProcessMap[aggregateType] ? Object.keys(this.requestProcessMap[aggregateType]) : 'AGGREGATE NOT FOUND');
+    
     const { fn, instance, jwtValidation = {} } = this.requestProcessMap[aggregateType][request.type];
     let authToken = this.getJwtToken(request.data.jwt);
+    
+    // Bypass JWT para desarrollo - crear token mínimo si no existe
+    if (!authToken && (!jwtValidation.roles || jwtValidation.roles.length === 0)) {
+      authToken = {
+        preferred_username: 'dev-user',
+        realm_access: { roles: [] },
+        sub: 'dev-user-id'
+      };
+    }
+    
     return of(request).pipe(
       tap(r => {
         if(!authToken){

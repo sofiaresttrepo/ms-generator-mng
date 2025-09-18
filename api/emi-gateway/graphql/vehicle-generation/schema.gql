@@ -1,0 +1,38 @@
+# Vehicle Generation GraphQL Schema
+# Defines mutations and queries for vehicle generation control
+
+type VehicleGenerationResponse {
+  """Indicates if the operation was successful"""
+  success: Boolean!
+  """Descriptive message about the operation result"""
+  message: String!
+}
+
+type VehicleGenerationStatus {
+  """Indicates if vehicle generation is currently active"""
+  isGenerating: Boolean!
+  """Timestamp of the status check"""
+  timestamp: BigInt!
+}
+
+extend type Query {
+  """
+  Get the current status of vehicle generation
+  Returns whether generation is active and when the status was checked
+  """
+  vehicleGenerationStatus: VehicleGenerationStatus
+}
+
+extend type Mutation {
+  """
+  Start vehicle generation process
+  Begins generating random vehicles every 50ms and publishing them to MQTT
+  """
+  startVehicleGeneration: VehicleGenerationResponse
+  
+  """
+  Stop vehicle generation process
+  Stops the current vehicle generation if it's running
+  """
+  stopVehicleGeneration: VehicleGenerationResponse
+}
